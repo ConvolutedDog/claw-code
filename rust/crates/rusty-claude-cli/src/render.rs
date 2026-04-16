@@ -85,6 +85,15 @@ impl Spinner {
         out: &mut impl Write,
     ) -> io::Result<()> {
         self.frame_index = 0;
+        // First print a newline to move to a fresh line, then clear that new
+        // line before printing the finish marker. This guarantees we never
+        // clear the runtime's final output line, regardless of where the
+        // cursor ended up after streaming.
+        execute!(
+            out,
+            Print("\n"),
+        )?;
+        out.flush()?;
         execute!(
             out,
             MoveToColumn(0),
